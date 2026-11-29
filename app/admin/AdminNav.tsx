@@ -1,7 +1,8 @@
 import Link from "next/link";
 
-export default function AdminNav({ active }: { active: "dashboard" | "leads" | "portfolio" | "assistant" }) {
+export default function AdminNav({ active }: { active: "chief" | "dashboard" | "leads" | "portfolio" | "assistant" }) {
   const items = [
+    ["chief", "/admin/chief", "Today"],
     ["dashboard", "/admin", "Projects"],
     ["leads", "/admin/leads", "Leads"],
     ["portfolio", "/admin/portfolio", "Portfolio"],

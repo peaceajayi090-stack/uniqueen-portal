@@ -55,6 +55,31 @@ Buy `uniqueeninteriors.com` from any registrar (e.g. Namecheap or Whogohost), th
 Alternatives: `GROQ_API_KEY` (free, console.groq.com) or `ANTHROPIC_API_KEY` (paid).
 Note: on Google's free tier, Google may use the prompts to improve its products, so avoid typing sensitive client details (bank numbers, home security details) into the assistant.
 
+## WhatsApp AI agent (the always-on concierge)
+Answers every WhatsApp enquiry in Uniqueen's voice, 24/7. It collects the client's name, space, location, timeline and budget, books discovery calls, and follows up leads who go quiet on days 2, 5 and 10. Everything appears under **Admin → Leads**, and the **Today** page is your morning brief.
+
+**How it behaves**
+- Uses your free `GEMINI_API_KEY` (same as the AI assistant).
+- Never quotes final prices; complaints and "I want a person" are flagged **Needs you**.
+- When you reply from **Leads**, the AI pauses on that chat. Tick **Pause AI on this chat** to take over at any time.
+
+**Set it up (about 1 hour)**
+1. **Database:** in Supabase → SQL Editor, run the "Version 4" block at the bottom of `supabase/schema.sql`.
+2. **Phone number:** the WhatsApp Cloud API needs a number. Either use a new SIM just for the concierge, or connect your existing WhatsApp Business app number using Meta's "coexistence" option during setup, if it is offered to you, so you keep using the app on your phone.
+3. **Meta app:** at [developers.facebook.com](https://developers.facebook.com) → My Apps → Create app → Business → add **WhatsApp**. Add and verify your number under **API Setup**, and copy the **Phone number ID**.
+4. **Permanent token:** Meta Business Settings → Users → System users → Add (Admin) → Generate token for your app with `whatsapp_business_messaging` and `whatsapp_business_management`. That is `WHATSAPP_TOKEN`.
+5. **App secret:** App settings → Basic → App secret → `WHATSAPP_APP_SECRET`.
+6. **Vercel:** add the WhatsApp lines from `.env.example` plus `CRON_SECRET`, then redeploy.
+7. **Webhook:** in Meta → WhatsApp → Configuration, set Callback URL to `https://YOUR-SITE/api/whatsapp/webhook`, Verify token to your `WHATSAPP_VERIFY_TOKEN`, click **Verify and save**, then subscribe to the **messages** field.
+8. **Follow-up templates:** WhatsApp only lets you message someone more than 24 hours after their last message with pre-approved templates. In WhatsApp Manager → Message templates, create these three (category **Marketing**, language **English**), each with `{{1}}` = first name:
+   - `uniqueen_followup_1`: Hello {{1}}, it's Uniqueen Interiors. I wanted to make sure you received our last message about your space. Would you like to arrange a short discovery call this week?
+   - `uniqueen_followup_2`: Hello {{1}}, we recently completed a home we think you'd love. Whenever you're ready to begin your project, we'd be delighted to help. Shall we book a consultation?
+   - `uniqueen_followup_3`: Hello {{1}}, just a final note from Uniqueen Interiors. If the timing isn't right, no problem at all. We're here whenever you're ready to create a home you love.
+   Meta charges a small fee per template message (see Meta's WhatsApp pricing for Nigeria). Replies within 24 hours of the client's message are free.
+9. Send "Hello" to the number from another phone. The lead appears in **Admin → Leads** within seconds.
+
+The follow-ups run every day at 10:00 Lagos time (`vercel.json`).
+
 ## Daily use
 1. Open your site and click **Client login**. Enter your email and click the link that arrives. You land on the **dashboard**.
 2. **Add a new client project** with the client's name, email, phone and project name.

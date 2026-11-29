@@ -110,7 +110,7 @@ export const STUDIO_MODES: Record<string, { label: string; prompt: string; start
   social: {
     label: "Social media",
     prompt:
-      "Act as the studio's social media manager for Instagram, TikTok and WhatsApp status. Write ready-to-post captions with hooks, hashtags and calls to action that point to the Packages page; plan content calendars; script short videos. Tone: warm, confident, Nigerian audience. Never invent client names or results.",
+      "Act as the studio's social media manager for Instagram, TikTok and WhatsApp status. Write ready-to-post captions with hooks, hashtags and calls to action that point to the Packages page; plan content calendars; script short videos. Tone: luxury and polished: elegant, calm, confident English for high-end Lagos clients; at most one emoji; never discount-driven. Never invent client names or results.",
     starters: ["Plan next week's 4 posts", "Write a reel script for a before-and-after reveal"],
   },
   reply: {

@@ -232,3 +232,29 @@ values ('portfolio', 'portfolio', true, 20971520) on conflict (id) do nothing;
 -- ── Version 4: the portal works without the service-role key ──
 -- admin_create_client_project(), client_approve_update(), public booking inserts,
 -- client file uploads and storage rules. Applied as migration "v4_no_service_key".
+
+-- ── Version 4: WhatsApp AI lead agent (run this block once in Supabase SQL Editor) ──
+alter table public.leads add column if not exists source text not null default 'Website';
+alter table public.leads add column if not exists wa_id text;
+alter table public.leads add column if not exists space text;
+alter table public.leads add column if not exists budget text;
+alter table public.leads add column if not exists last_inbound_at timestamptz;
+alter table public.leads add column if not exists last_outbound_at timestamptz;
+alter table public.leads add column if not exists followups_sent int not null default 0;
+alter table public.leads add column if not exists next_followup_at timestamptz;
+alter table public.leads add column if not exists ai_paused boolean not null default false;
+alter table public.leads add column if not exists needs_human boolean not null default false;
+create unique index if not exists leads_wa_id_key on public.leads (wa_id) where wa_id is not null;
+create table if not exists public.lead_messages (
+  id uuid primary key default gen_random_uuid(),
+  lead_id uuid not null references public.leads on delete cascade,
+  direction text not null check (direction in ('in', 'out')),
+  sender text not null default 'ai',   -- 'client', 'ai', 'studio', 'follow-up'
+  body text not null,
+  wa_message_id text unique,
+  created_at timestamptz not null default now()
+);
+create index if not exists lead_messages_lead_idx on public.lead_messages (lead_id, created_at);
+alter table public.lead_messages enable row level security;
+drop policy if exists "admin all" on public.lead_messages;
+create policy "admin all" on public.lead_messages for all using (public.is_admin()) with check (public.is_admin());
